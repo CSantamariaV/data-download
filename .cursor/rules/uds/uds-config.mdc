@@ -1,0 +1,81 @@
+---
+description: Universal Design System (UDS) configuration and best practices
+globs:
+alwaysApply: true
+---
+
+# UDS Configuration & Best Practices
+
+## UDS MCP Server
+
+The Universal Design System provides an MCP (Model Context Protocol) server for AI-assisted development.
+
+**Documentation**: https://uds.build/docs/tools/mcp-server
+
+### Using the UDS MCP Server
+
+- Always fetch component type definitions using the UDS MCP server
+- Always fetch the list of available components from UDS using the MCP server
+- Before using any component, fetch its type definition from the MCP server
+- Before using any component, fetch the component documentation and examples from the MCP server
+- Use the MCP server to verify component props and usage patterns
+
+## Component Usage Rules
+
+### Always Use UDS Components
+
+- **Never create UDS components from scratch** — always use the official UDS library
+- Only create custom components when UDS doesn't provide the needed functionality
+- Always use UDS UI library components instead of raw HTML tags
+- Make sure there are no type errors when creating new components
+- Fix all lint errors before completing the task
+
+### Component Mappings
+
+Use UDS components instead of HTML elements:
+
+- `<Box>` — has `display = 'flex'` by default
+  - Use `<VStack>` for vertical stacking
+  - Use `<HStack>` for horizontal layouts
+  - Use `<div>` for simple containers without flex
+- `<Text>` instead of `<p>`, `<span>`, `<h1>`-`<h6>`
+- `<Button>` instead of `<button>`
+- `<Input>` instead of `<input>`
+- `<Checkbox>` instead of `<input type="checkbox">`
+- `<Radio>` instead of `<input type="radio">`
+- `<Switch>` instead of custom toggle components
+- `<Link>` instead of `<a>`
+- `<Icon>` instead of SVG elements
+
+## Key Resources
+
+- **Main docs**: https://uds.build/docs/getting-started/quick-start/web
+- **Components**: https://uds.build/docs/components/
+- **Configurator**: https://config.uds.build
+- **Figma file**: https://uds.build/docs/getting-started/figma-file
+- **CLI**: https://uds.build/docs/tools/cli
+- **Patterns**: https://uds.build/docs/tools/patterns
+
+## Core Concepts
+
+- **Color**: https://uds.build/docs/core-concepts/color
+- **Iconography**: https://uds.build/docs/core-concepts/icons
+- **Spacing**: https://uds.build/docs/core-concepts/spacing
+- **Tokens**: https://uds.build/docs/core-concepts/tokens
+- **Typography**: https://uds.build/docs/core-concepts/typography
+- **Motion**: https://uds.build/docs/core-concepts/motion
+- **Shadow**: https://uds.build/docs/core-concepts/shadow
+- **Responsiveness**: https://uds.build/docs/core-concepts/responsiveness
+- **Elevation**: https://uds.build/docs/core-concepts/elevation
+
+## Styling
+
+- **Using fonts**: https://uds.build/docs/styling/fonts
+- **Advanced styling**: https://uds.build/docs/styling/advanced
+- **Theming & Dark mode**: https://uds.build/docs/styling/theming
+
+## Performance
+
+- **Guidelines**: https://uds.build/docs/performance/guidelines
+- **Optimizing**: https://uds.build/docs/performance/optimizing
+- **Benchmarks**: https://uds.build/docs/performance/benchmarks

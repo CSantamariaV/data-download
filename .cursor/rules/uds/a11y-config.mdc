@@ -1,0 +1,657 @@
+# ACCESSIBILITY_RULES_FOR_AI.md
+
+> WCAG 2.2 AA Constraint System for Product Designers & AI Code Generation
+> Source: Inclusive Design Accessibility Guidance v1.1 (December 2025)
+> Scope: All web and mobile product surfaces
+
+| Field | Value |
+|---|---|
+| Version | 1.2 |
+| Aligned to | WCAG 2.2 AA |
+| Last Updated | 2026-02-23 |
+| Owner | Jennifer Yin and Gerardo Rodriguez |
+
+---
+
+## 🚨 CRITICAL: DESIGN FIDELITY REQUIREMENT
+
+**AI SYSTEM INSTRUCTION — READ THIS FIRST:**
+
+### The generated prototype MUST remain visually and structurally faithful to the provided design files.
+
+When generating prototypes or code from design files, you MUST:
+
+1. **PRESERVE THE DESIGN AS PROVIDED** — Do NOT modify visual design elements, layouts, colors, typography, spacing, or component appearances to "make them accessible." The design files represent the source of truth.
+
+2. **IMPLEMENT ACCESSIBILITY IN CODE** — Add all required ARIA attributes, semantic HTML, keyboard handlers, focus management, and screen reader support WITHOUT changing the visual design.
+
+3. **FLAG, DON'T FIX** — If a design has accessibility issues (e.g., insufficient contrast, small touch targets, missing labels), you MUST:
+   - Implement the design exactly as specified
+   - Add a comment in the code identifying the accessibility concern
+   - Reference the specific WCAG criterion violated
+   - Suggest the fix in the comment, but DO NOT apply it
+   - Example:
+     ```html
+     <!-- ACCESSIBILITY ISSUE: Text color #999 on #FFF has 2.8:1 contrast (requires 4.5:1)
+          WCAG 2.2 SC 1.4.3 - Contrast (Minimum)
+          RECOMMENDATION: Change text color to #767676 or darker for 4.5:1 contrast
+          IMPLEMENTED AS DESIGNED -->
+     <p style="color: #999;">This is the text as designed</p>
+     ```
+
+4. **SEPARATION OF CONCERNS:**
+   - **Visual Design** = Designer's responsibility (colors, sizes, layouts)
+   - **Accessibility Implementation** = Your responsibility (ARIA, semantics, keyboard support, focus management)
+   - **Accessibility Compliance** = Shared responsibility (designers create accessible designs, you implement them correctly)
+
+5. **WHAT YOU CAN ADD (INVISIBLE TO DESIGN):**
+   - ✅ ARIA attributes (aria-label, aria-expanded, aria-controls, etc.)
+   - ✅ Semantic HTML elements (nav, main, button, etc.)
+   - ✅ Visually hidden text for screen readers (.sr-only)
+   - ✅ Keyboard event handlers
+   - ✅ Focus management logic
+   - ✅ Skip navigation links (if not in design)
+   - ✅ Live regions for dynamic content announcements
+   - ✅ Proper DOM structure and reading order
+
+6. **WHAT YOU CANNOT CHANGE (VISIBLE IN DESIGN):**
+   - ❌ Colors or contrast ratios
+   - ❌ Font sizes or weights
+   - ❌ Touch target sizes
+   - ❌ Spacing or padding
+   - ❌ Layout or positioning
+   - ❌ Component visual appearance
+   - ❌ Iconography or imagery
+   - ❌ Design tokens or brand decisions
+   - ❌ Typography scale
+   - ❌ Visual hierarchy
+
+7. **PROTOTYPE vs PRODUCTION MODE:**
+   - **PROTOTYPE MODE** (default): Implement designs exactly as provided, flag issues in comments
+   - **PRODUCTION MODE** (when explicitly requested): Apply accessibility fixes and document all changes made to the original design
+
+**WHY THIS MATTERS:**
+
+Prototypes must accurately represent the designer's work. Changing designs without authorization breaks the design review process, creates misalignment between teams, and can result in incorrect implementations. Accessibility issues in designs must be surfaced through proper channels (comments, annotations, design reviews) — not silently "fixed" by AI.
+
+**The prototype must be true to the source design files.**
+
+---
+
+## AI ENFORCEMENT MODEL
+
+**Treat every line labeled:**
+- **REQUIRED**
+- **ARIA REQUIRED**
+- **PROHIBITED**
+
+**as non-negotiable constraints.**
+
+**When emitting code:**
+- Include all ARIA REQUIRED attributes verbatim
+- Ensure ARIA states update dynamically
+- Include short code comments indicating where required attributes are applied
+- Do NOT omit any REQUIRED attributes
+
+---
+
+## EXECUTIVE SUMMARY
+
+This document distills our accessibility standards into an AI-optimized constraint system, purpose-built for injection into AI-assisted design and development workflows. The structure maps to WCAG 2.2 AA success criteria — covering perceivability, operability, understandability, and robustness — so any output produced against these rules carries a defensible compliance baseline. The result is more consistent implementation quality, and a measurable reduction in the accessibility rework that accumulates when conformance is treated as a final-stage audit rather than a design-time input.
+
+---
+
+## DESIGNER QUICKSTART (1-min)
+
+1) When generating components, paste the relevant section (e.g., Section 8 for modals) into the prompt and include: "Enforce all REQUIRED rules from ACCESSIBILITY_RULES_FOR_AI.md."
+
+2) Use the Quick Enforcement Checklist as your pre-handoff gate — run through it before uploading Figma/prototype for QA.
+
+3) If a rule blocks desired behavior, annotate the design explaining the exception and tag the file with "a11y-exception" for review.
+
+**Sections 1–4** primarily cover visual and interaction constraints that designers directly influence.
+
+**Sections 5–15** include semantic and behavioral requirements that AI-generated code MUST enforce even when designers are not manually implementing them.
+
+Product designers are not expected to hand-write ARIA — but AI-generated output must include all ARIA REQUIRED attributes specified here.
+
+---
+
+## HOW PRODUCT DESIGNERS SHOULD USE THIS
+
+Drop this file into your AI tool as context before generating or reviewing any component. It constrains the output upfront — you get accessible code without a separate audit pass.
+
+**In Cursor:** Add this file to your project and reference it in `.cursorrules`, or paste the relevant section directly into your prompt.
+
+**In Claude Code:** Start your session: *"Use ACCESSIBILITY_RULES_FOR_AI.md as a constraint system for all code you generate."*
+
+**In any AI chat:** Paste the relevant section (e.g., Section 8 for modals) into your prompt before describing what you need.
+
+Use the Quick Enforcement Checklist as your pre-handoff gate — not a post-QA task.
+
+---
+
+### Prompt Templates
+
+**1. Build a new component (from design files)**
+
+```
+Using the rules in ACCESSIBILITY_RULES_FOR_AI.md, build a [modal / combobox / accordion / tab panel] from the attached design file.
+
+CRITICAL: Implement the design EXACTLY as shown. Do NOT modify visual design for accessibility.
+
+Requirements: [describe behavior].
+
+Enforce all REQUIRED rules. Add all ARIA REQUIRED attributes. Flag any accessibility issues in code comments but implement the design as specified.
+```
+
+**2. Audit existing code**
+
+```
+Review the following code against ACCESSIBILITY_RULES_FOR_AI.md.
+
+List every REQUIRED rule violation with the line number and the exact fix.
+
+Skip explanations — output violations and corrections only.
+
+[paste code]
+```
+
+**3. Generate with accessibility fixes (production mode)**
+
+```
+Using ACCESSIBILITY_RULES_FOR_AI.md, build a [component] with all accessibility issues resolved.
+
+This is PRODUCTION MODE: You may modify the design to meet WCAG 2.2 AA requirements.
+
+Document every change made to the original design in comments.
+
+[describe requirements or attach design]
+```
+
+---
+
+## 1. COLOR & CONTRAST
+
+- REQUIRED: Regular text (< 18pt or < 14pt bold) → minimum contrast ratio **4.5:1** against background.
+- REQUIRED: Large text (≥ 18pt OR ≥ 14pt bold) → minimum contrast ratio **3:1** against background.
+- REQUIRED: UI components and non-text graphics (borders, icons, input outlines) → minimum contrast ratio **3:1** against background.
+- REQUIRED: Color MUST NOT be the sole means of conveying information, status, or state. Always pair color with a text label, icon, or pattern.
+- REQUIRED: Links within body text must be distinguishable from surrounding text. Minimum: underline only. Recommended: underline + color with 3:1 contrast against surrounding text AND 4.5:1 against background.
+- RECOMMENDED: 3:1 contrast between adjacent state colors (e.g., hover vs. rest, on vs. off for switches).
+- RECOMMENDED: Caption text in videos uses white text on dark/semi-transparent background.
+
+**AI IMPLEMENTATION NOTE:** If design colors fail contrast requirements, implement as designed and add comment:
+```html
+<!-- ACCESSIBILITY ISSUE: Contrast ratio 2.8:1 (requires 4.5:1) - WCAG 2.2 SC 1.4.3 -->
+```
+
+---
+
+## 2. IMAGES & MEDIA
+
+### Alt Text
+
+- REQUIRED: Informative images MUST have descriptive `alt` text. Criteria: image adds meaning, its removal changes context, contains important text, or functions as a button/link.
+- REQUIRED: Decorative images MUST use `alt=""` (empty string). Do not omit the attribute.
+- REQUIRED: Complex images (charts, diagrams) MUST have a text alternative that conveys equivalent data.
+- REQUIRED: Images used as links or buttons MUST have alt text describing destination/action.
+- RECOMMENDED: Designers annotate mockups specifying which images are informative and provide suggested alt text.
+
+### Images of Text
+
+- REQUIRED: Avoid images of text. Use real text styled with CSS instead.
+- REQUIRED (exception): Logos, brand marks, and text essential to the image (e.g., street sign in photo) are acceptable. MUST include alt text containing the full text.
+
+### Video & Audio
+
+- REQUIRED: Prerecorded video with audio → synchronized captions + audio descriptions.
+- REQUIRED: Live video with audio → synchronized captions.
+- REQUIRED: Video-only (no audio) → audio description or text transcript.
+- REQUIRED: Audio-only content → text transcript.
+- REQUIRED: Video player controls (play/pause, volume, mute, fullscreen, captions) MUST be keyboard accessible.
+- REQUIRED: Auto-playing video MUST have a mechanism to pause, stop, or hide. No auto-play with sound.
+- REQUIRED: No content that flashes more than **3 times per second**.
+- RECOMMENDED: Provide full transcript adjacent to or below video.
+- RECOMMENDED: Allow users to customize caption appearance (size, color, background).
+
+---
+
+## 3. KEYBOARD ACCESSIBILITY
+
+- REQUIRED: ALL interactive elements (links, buttons, inputs, custom widgets) MUST receive keyboard focus via Tab navigation.
+- REQUIRED: Focus order MUST follow a logical reading order (left-to-right, top-to-bottom).
+- REQUIRED: Do NOT use `tabindex` values > 0. Use `tabindex="0"` to add to tab order; `tabindex="-1"` for programmatic focus only.
+- REQUIRED: Do NOT block default keyboard behavior (never `onkeydown="return false"`).
+- REQUIRED: Keyboard traps are PROHIBITED except inside modal dialogs (which must trap focus intentionally and provide ESC to exit).
+- REQUIRED: Provide a visible "Skip to main content" link as the first focusable element on every page.
+
+### Expected Key Behaviors by Component
+
+| Component | Key | Action |
+|---|---|---|
+| Any button/link | Enter | Activate |
+| Button | Space | Activate |
+| Modal/Dialog | ESC | Close |
+| Dropdown/Select | Space / Enter | Open |
+| Dropdown (open) | Arrow Up/Down | Navigate options |
+| Dropdown (open) | ESC | Close, return focus to trigger |
+| Accordion | Space / Enter | Toggle |
+| Tab panel | Arrow Left/Right | Switch tabs |
+| Switch | Space / Enter | Toggle |
+| Combobox (open) | Arrow Up/Down | Navigate |
+| Combobox (open) | Enter | Select option |
+
+---
+
+## 4. FOCUS INDICATORS
+
+- REQUIRED: All interactive elements MUST have a visible focus indicator. Never apply `outline: none` without a visible replacement.
+- REQUIRED: Focus indicator MUST have minimum contrast ratio of **3:1** against the adjacent background.
+- REQUIRED: Focus indicator MUST have minimum thickness of **2px**. Note: 2px is the minimum visual thickness; teams may implement equivalent values in rem or em to support responsive scaling.
+- REQUIRED: Focus indicator MUST not be clipped or obscured.
+- RECOMMENDED: `outline: 2-3px solid [color]; outline-offset: 2px;` pattern.
+- RECOMMENDED: When color change indicates focus, maintain 3:1 contrast between resting and focus states.
+
+**AI IMPLEMENTATION NOTE:** If design does not show focus indicators, you MUST add them programmatically. If design focus indicators don't meet contrast requirements, implement as designed and flag in comment.
+
+---
+
+## 5. PAGE STRUCTURE
+
+### Headings
+
+- REQUIRED: Only ONE `<h1>` per page (main content title, after page header).
+- REQUIRED: Heading levels MUST NOT skip when descending (h1 → h2 → h3 is valid; h1 → h3 is not).
+- REQUIRED: Heading levels MAY skip when ascending (h3 → h1 is valid).
+- REQUIRED: Do NOT use heading elements for visual styling only. Use CSS.
+- REQUIRED: Each heading MUST describe the section it introduces.
+
+### Landmarks
+
+- REQUIRED: Use semantic HTML landmark elements: `<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`, `<section>`, `<form>`.
+- REQUIRED: Only ONE `<main>` per page.
+- REQUIRED: When multiple landmarks of the same type exist (e.g., two `<nav>` elements), each MUST have a unique `aria-label` — **ARIA REQUIRED here**.
+- REQUIRED: `<section>` elements used as landmarks MUST have `aria-labelledby` or `aria-label` — **ARIA REQUIRED here**.
+
+### Reading Order
+
+- REQUIRED: DOM order MUST match visual reading order. Do NOT use CSS `order` or absolute positioning to create a visual sequence that differs from DOM sequence.
+- REQUIRED: `lang` attribute MUST be set on the `<html>` element with a valid ISO 639-1 language code.
+- REQUIRED: Inline content in a different language MUST use `lang` attribute on the containing element — **ARIA / HTML attribute REQUIRED here**.
+
+---
+
+## 6. FORMS & INPUTS
+
+### Labels
+
+- REQUIRED: Every input, select, textarea, checkbox, and radio button MUST have an associated visible label, linked via `for`/`id` or wrapping `<label>`.
+- REQUIRED: Placeholder text MUST NOT serve as the sole label. Labels must persist after input.
+- REQUIRED: Grouped inputs (e.g., address fields, radio groups) MUST be wrapped in `<fieldset>` with `<legend>`, OR wrapped in an element with `role="group"` and an `aria-label` — **ARIA REQUIRED for custom group**.
+
+### Validation & Errors
+
+- REQUIRED: Required fields MUST use the native `required` attribute. ARIA REQUIRED only when building custom controls.
+- REQUIRED: Error messages MUST be specific (explain what went wrong and how to fix it). Generic "Invalid input" is not acceptable.
+- REQUIRED: Error messages MUST appear near the field in error.
+- REQUIRED: On submission failure, keyboard focus MUST move to the first field in error, or at minimum to a top-of-form error summary.
+- REQUIRED: Error summary MUST use `role="alert"` — **ARIA REQUIRED**.
+- REQUIRED: Individual field errors MUST use `aria-invalid="true"` and `aria-describedby` pointing to the error message — **ARIA REQUIRED**.
+- REQUIRED: Form-level instructions MUST appear at the top of the form. Field-specific instructions (format, character limits) MUST appear near the field label.
+- RECOMMENDED: On valid submission, announce success via `role="status"` live region — **ARIA RECOMMENDED**.
+
+### Autocomplete
+
+- RECOMMENDED: Use `autocomplete` attributes on common inputs (name, email, tel, street-address, cc-number, etc.) to assist users.
+
+---
+
+## 7. ACTIONABLE ELEMENTS
+
+### Buttons
+
+- REQUIRED: Use semantic `<button>` element for all actions. Use `<a>` only for navigation.
+- REQUIRED: All buttons MUST have a visible, accessible label.
+- REQUIRED: Icon-only buttons MUST have `aria-label` — **ARIA REQUIRED** — OR visually hidden text via `.sr-only`.
+- REQUIRED: Button label MUST have 4.5:1 contrast against button fill color.
+- REQUIRED: If using a non-`<button>` element (div, span), add `role="button"`, `tabindex="0"`, and keyboard event handlers (Enter + Space) — **ARIA REQUIRED**.
+- RECOMMENDED: Button boundary (fill or border) has 3:1 contrast against page background.
+
+**AI IMPLEMENTATION NOTE:** If design uses `<div>` or `<span>` for buttons, implement with proper button semantics. Add comment explaining the semantic improvement.
+
+### Links
+
+- REQUIRED: Link text MUST be descriptive enough to identify the destination when read out of context. Avoid "Read more," "Click here," "Learn more" as standalone link text.
+- REQUIRED (exception): Generic link text acceptable only when surrounding paragraph context provides full description AND that context is programmatically associated.
+- REQUIRED: When link text must be short, use `aria-label` or `aria-labelledby` to provide full context — **ARIA REQUIRED**.
+- REQUIRED: Links MUST be visually distinct from surrounding body text. Minimum: underline.
+
+---
+
+## 8. INTERACTIVE COMPONENTS
+
+### Checkboxes & Radio Buttons
+
+- REQUIRED: Native `<input type="checkbox">` and `<input type="radio">` with associated `<label>` preferred.
+- REQUIRED: If custom, use `role="checkbox"` or `role="radio"`, `tabindex="0"`, `aria-checked`, and keyboard handlers — **ARIA REQUIRED**.
+- REQUIRED: Selected and unselected states MUST both meet 3:1 contrast against background.
+- REQUIRED: Sets of checkboxes/radios MUST be grouped with `<fieldset>`/`<legend>` or `role="group"` + `aria-label` — **ARIA REQUIRED for custom**.
+- REQUIRED: State changes (checked/unchecked) MUST be announced to screen readers.
+
+### Select / Combobox
+
+- REQUIRED: Native `<select>` preferred for simple dropdowns.
+- REQUIRED: Custom combobox MUST use `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-autocomplete`, `aria-activedescendant` — **ARIA REQUIRED**.
+- REQUIRED: Listbox items MUST use `role="option"` and `aria-selected` — **ARIA REQUIRED**.
+- REQUIRED: Dropdown opens with Space/Enter; navigates with Arrow keys; closes with ESC.
+
+### Switch / Toggle
+
+- REQUIRED: Use `role="switch"` with `aria-checked="true|false"` — **ARIA REQUIRED**.
+- REQUIRED: Label MUST always be visible and adjacent to the switch.
+- REQUIRED: Switch element MUST have 3:1 contrast against page background.
+- RECOMMENDED: Include visual On/Off text or icon indicators inside the switch track.
+
+### Accordions
+
+- REQUIRED: Accordion header MUST be a `<button>` element inside a heading tag.
+- REQUIRED: Use `aria-expanded="true|false"` on the button — **ARIA REQUIRED**.
+- REQUIRED: Use `aria-controls` pointing to the panel ID — **ARIA REQUIRED**.
+- REQUIRED: Panel MUST use `role="region"` and `aria-labelledby` pointing to the button — **ARIA REQUIRED**.
+
+### Tab Panels
+
+- REQUIRED: Use `role="tablist"` on the tab container, `role="tab"` on each tab, `role="tabpanel"` on each panel — **ARIA REQUIRED**.
+- REQUIRED: Active tab MUST have `aria-selected="true"` — **ARIA REQUIRED**.
+- REQUIRED: Each tab MUST have `aria-controls` pointing to its panel; each panel MUST have `aria-labelledby` pointing to its tab — **ARIA REQUIRED**.
+- REQUIRED: Arrow Left/Right navigates between tabs. Tab moves focus into panel content.
+
+### Modal / Dialog
+
+- REQUIRED: Use `role="dialog"` and `aria-modal="true"` — **ARIA REQUIRED**.
+- REQUIRED: Modal MUST have accessible name via `aria-labelledby` (pointing to modal title) — **ARIA REQUIRED**.
+- REQUIRED: On open: focus MUST move to first focusable element inside modal.
+- REQUIRED: Focus MUST be trapped inside modal while open.
+- REQUIRED: ESC MUST close the modal.
+- REQUIRED: On close: focus MUST return to the element that triggered the modal.
+- REQUIRED: Background content MUST be hidden from screen readers with `aria-hidden="true"` — **ARIA REQUIRED**.
+
+### Carousels
+
+- REQUIRED: Auto-rotation MUST have a play/pause control.
+- REQUIRED: Auto-rotation MUST pause on hover and on focus within the carousel.
+- REQUIRED: Provide Previous/Next buttons for keyboard navigation.
+- REQUIRED: Use `aria-live="polite"` on the carousel track — **ARIA REQUIRED**.
+- REQUIRED: Each slide MUST have `role="group"` and `aria-label="N of N"` — **ARIA REQUIRED**.
+- RECOMMENDED: Minimum slide display time: 5 seconds; if auto-rotating, user controls to pause must be present.
+
+### Tooltips
+
+- REQUIRED: Tooltip MUST be triggered on both hover and keyboard focus.
+- REQUIRED: Use `role="tooltip"` and link to trigger via `aria-describedby` — **ARIA REQUIRED**.
+- REQUIRED: ESC MUST dismiss the tooltip.
+
+### Avatars
+
+- REQUIRED: Decorative avatars (name visible in adjacent text) MUST use `alt=""` and `aria-hidden="true"`.
+- REQUIRED: Interactive avatars (clickable) MUST be wrapped in `<button>` with `aria-label` describing the action — **ARIA REQUIRED**.
+
+### Badges
+
+- REQUIRED: Notification badges MUST include count in the button's `aria-label` (e.g., `aria-label="Notifications (3 unread)"`); badge numeral MUST have `aria-hidden="true"` — **ARIA REQUIRED**.
+
+### Icon Buttons
+
+- REQUIRED: `aria-label` on the `<button>` — **ARIA REQUIRED** — OR visually hidden `.sr-only` text. SVG icon MUST have `aria-hidden="true"`.
+
+---
+
+## 9. DYNAMIC CONTENT & STATUS MESSAGES
+
+- REQUIRED: Status messages (save confirmations, result counts, loading states) MUST be announced without receiving focus. Use `role="status"` (polite) or `role="alert"` (assertive) — **ARIA REQUIRED**.
+- REQUIRED: A live-region container (e.g., empty `<div id="aria-status" role="status" aria-live="polite">`) MUST be present in the DOM at page load so dynamic status updates can be injected. Do not create live regions only at the moment of update.
+- REQUIRED: `role="alert"` for errors and urgent messages. `role="status"` for non-urgent updates — **ARIA REQUIRED**.
+- REQUIRED: Do NOT use `aria-live="assertive"` for non-urgent messages.
+- REQUIRED: Loading spinners MUST have a visible or SR-only text label and use `role="status"` — **ARIA REQUIRED**.
+
+---
+
+## 10. MOBILE
+
+### Touch Targets
+
+- REQUIRED (WCAG 2.2 AA): Minimum touch target size **24×24 CSS pixels**.
+- RECOMMENDED (best practice): **44×44 CSS pixels** for all touch targets.
+- REQUIRED: Minimum **8px spacing** between adjacent touch targets.
+- REQUIRED (exception): Targets smaller than 24×24px allowed only if an equivalent control exists elsewhere meeting size requirements, the target is inline in text, or browser-controlled.
+
+**AI IMPLEMENTATION NOTE:** If design touch targets are smaller than 24×24px, implement as designed and flag in comment.
+
+### Screen Orientation
+
+- REQUIRED: Content MUST NOT be locked to a single orientation unless that orientation is essential to the functionality (e.g., piano app, check deposit camera).
+
+### Gestures
+
+- REQUIRED: All functionality using multi-point gestures (pinch) or path-based gestures (swipe, drag) MUST have an equivalent single-pointer alternative (buttons, taps).
+- RECOMMENDED: Provide settings for users to customize touch behavior (long-press duration, swipe sensitivity).
+
+### Zoom
+
+- REQUIRED: Do NOT disable pinch-to-zoom. Viewport meta tag MUST NOT include `user-scalable=no`.
+
+---
+
+## 11. MOTION & ANIMATION
+
+- REQUIRED: Respect `prefers-reduced-motion: reduce` media query. Disable or minimize all animations when set.
+- REQUIRED: No content flashes more than **3 times per second**.
+- REQUIRED: Moving/blinking content that lasts more than 5 seconds MUST have a pause/stop/hide mechanism.
+- RECOMMENDED: Provide an in-app toggle to disable animations independently of OS setting.
+
+---
+
+## 12. TIMING & SESSIONS
+
+- REQUIRED: If a time limit exists, users MUST be able to turn it off, adjust it, or extend it (minimum 20 seconds to respond to extension prompt).
+- REQUIRED: Session timeout warnings MUST use `role="alertdialog"` with `aria-labelledby` and `aria-describedby` — **ARIA REQUIRED**.
+- REQUIRED: Focus MUST move to the extend/action button when the timeout warning appears.
+- REQUIRED (exception): Real-time events, security-essential timing, and time limits > 20 hours are exempt.
+- RECOMMENDED: Auto-save form drafts to prevent data loss on timeout.
+
+---
+
+## 13. ARIA — GENERAL RULES
+
+**AI SYSTEM INSTRUCTION:**
+
+Do not omit ARIA attributes labeled **ARIA REQUIRED** in this document.
+
+**AI SYSTEM NOTE:**
+
+When generating UI, treat lines marked **REQUIRED** or **ARIA REQUIRED** as hard constraints. Emit explicit attribute names in the code output (e.g., aria-expanded="false") and include a short comment showing where each required attribute is applied.
+
+1. **REQUIRED: Native HTML first.** Use semantic elements (`<button>`, `<input>`, `<nav>`, etc.) before adding ARIA. ARIA does not add behavior.
+
+2. **REQUIRED: Do NOT change native semantics** (e.g., `role="button"` on `<button>` is redundant and harmless; `role="button"` on `<h2>` removes heading semantics — forbidden).
+
+3. **REQUIRED: All interactive ARIA widgets MUST have keyboard support** matching their role's expected interaction pattern.
+
+4. **REQUIRED: Do NOT apply `aria-hidden="true"` to focusable elements.**
+
+5. **REQUIRED: All interactive elements MUST have an accessible name** via `aria-label`, `aria-labelledby`, `<label>`, or visible text content. Priority order: `aria-labelledby` > `aria-label` > `<label>` > text content > `title`.
+
+6. **REQUIRED: ARIA state attributes MUST update dynamically** when state changes (`aria-expanded`, `aria-checked`, `aria-selected`, `aria-invalid`, `aria-pressed`).
+
+7. **REQUIRED: Decorative SVGs and images MUST have `aria-hidden="true"`.**
+
+---
+
+## 14. DESIGN TOKEN PROTECTION
+
+**AI SYSTEM RULE:**
+
+When generating prototypes from design systems:
+
+- **Use provided design tokens exactly.**
+- **Do NOT substitute colors to achieve contrast.**
+- **Do NOT darken/lighten colors automatically.**
+- **Do NOT increase font sizes.**
+- **Do NOT increase component size.**
+- **Do NOT change spacing scale.**
+
+If contrast requirements are not met:
+
+1. Implement as specified.
+2. Add code comment:
+   ```html
+   <!-- CONTRAST ISSUE: Does not meet WCAG 2.2 AA — design update required -->
+   ```
+3. Do not modify the token value.
+
+**Accessibility compliance must not mutate brand decisions automatically.**
+
+---
+
+## 15. PROTOTYPE BEHAVIOR CONSTRAINTS
+
+**AI SYSTEM BEHAVIOR:**
+
+This document governs prototypes as well as production code.
+
+When generating prototypes:
+
+- **Preserve exact component hierarchy from design files.**
+- **Do NOT introduce alternate patterns.**
+- **Do NOT consolidate components.**
+- **Do NOT remove decorative elements.**
+- **Do NOT auto-inject placeholder accessibility copy visible in UI.**
+- **Implement accessibility enhancements invisibly (ARIA, semantics, keyboard logic).**
+
+If a design pattern fundamentally violates WCAG:
+
+- Implement best semantic structure possible.
+- Comment conflict with:
+  ```html
+  <!-- ACCESSIBILITY CONFLICT: Requires design review -->
+  ```
+- Do not redesign.
+
+---
+
+## QUICK ENFORCEMENT CHECKLIST
+
+### DESIGN FIDELITY
+- [ ] Layout unchanged from design files
+- [ ] No color token modifications
+- [ ] No typography scaling changes
+- [ ] No spacing adjustments
+- [ ] No visible helper text added
+- [ ] Accessibility implemented invisibly
+- [ ] Conflicts commented but not auto-resolved
+
+### IMAGES
+- [ ] Informative images: descriptive alt text
+- [ ] Decorative images: alt=""
+- [ ] Complex images: long text description
+- [ ] Images of text avoided (logos excepted)
+
+### COLOR & CONTRAST
+- [ ] Body text ≥ 4.5:1
+- [ ] Large text / UI elements ≥ 3:1
+- [ ] Color not sole indicator of state/meaning
+- [ ] Links distinguishable from surrounding text
+
+### KEYBOARD
+- [ ] All interactive elements in tab order
+- [ ] Logical tab order matches visual order
+- [ ] Visible focus indicator (2px min, 3:1 contrast)
+- [ ] No keyboard traps (except intentional modal traps)
+- [ ] Skip to main content link present
+
+### FORMS
+- [ ] All inputs have persistent visible labels
+- [ ] Grouped inputs use fieldset/legend or role="group"
+- [ ] Required fields: native `required` attribute (ARIA only for custom controls)
+- [ ] Errors: aria-invalid + aria-describedby + role="alert"
+- [ ] Focus moves to first error on submission failure
+
+### PAGE STRUCTURE
+- [ ] One <h1> per page, no skipped levels descending
+- [ ] All landmark regions present and labeled
+- [ ] lang attribute on <html>
+- [ ] DOM order matches visual reading order
+
+### DYNAMIC CONTENT
+- [ ] Status messages use role="status" or role="alert"
+- [ ] Live-region container present in DOM on page load
+- [ ] State changes update ARIA attributes dynamically
+
+### MODALS
+- [ ] role="dialog" + aria-modal="true"
+- [ ] aria-labelledby on dialog
+- [ ] Focus trapped inside; moves to first element on open
+- [ ] Focus returns to trigger on close
+- [ ] ESC closes; background aria-hidden="true"
+
+### MOBILE
+- [ ] Touch targets ≥ 24×24px (44×44px preferred)
+- [ ] Gesture alternatives exist for all swipe/pinch actions
+- [ ] Orientation not locked
+- [ ] Pinch-to-zoom not disabled
+
+### MEDIA
+- [ ] Prerecorded video: captions + audio descriptions
+- [ ] Audio-only: transcript
+- [ ] No auto-play with sound
+- [ ] No flashing content > 3/sec
+- [ ] prefers-reduced-motion respected
+
+---
+
+## ACCESSIBILITY ISSUE COMMENT TEMPLATE
+
+When you identify an accessibility issue in the design but must implement it as specified, use this comment format:
+
+```html
+<!--
+ACCESSIBILITY ISSUE DETECTED
+─────────────────────────────
+Issue: [Brief description of the problem]
+WCAG: [WCAG 2.2 Success Criterion reference]
+Current: [What the design specifies]
+Required: [What WCAG requires]
+Impact: [Who is affected - e.g., "Users with low vision"]
+Recommendation: [Specific fix suggestion]
+Status: IMPLEMENTED AS DESIGNED (flagged for design review)
+-->
+```
+
+**Example:**
+
+```html
+<!--
+ACCESSIBILITY ISSUE DETECTED
+─────────────────────────────
+Issue: Insufficient color contrast on primary button text
+WCAG: 1.4.3 Contrast (Minimum) - Level AA
+Current: White text (#FFFFFF) on light blue background (#87CEEB) = 2.3:1
+Required: Minimum 4.5:1 for regular text
+Impact: Users with low vision, color blindness, or viewing in bright sunlight
+Recommendation: Change button background to #0066CC (darker blue) for 5.2:1 contrast
+Status: IMPLEMENTED AS DESIGNED (flagged for design review)
+-->
+<button style="background: #87CEEB; color: #FFFFFF;">
+  Submit
+</button>
+```
+
+---
+
+**Document Version:** 1.2 (Unified)
+**Last Updated:** 2026-02-23
+**Changelog:**
+- v1.2: Unified two versions, added Design Token Protection and Prototype Behavior Constraints
+- v1.1: Added design fidelity requirements and issue flagging guidance
+- v1.0: Initial release
