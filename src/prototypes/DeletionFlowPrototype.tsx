@@ -4,10 +4,12 @@ import { ActiveSubscriptionPage } from '../components/ActiveSubscriptionPage'
 import { ActiveSubscriptionWcsPage } from '../components/ActiveSubscriptionWcsPage'
 import { DeleteAccountMailFlowPage } from '../components/DeleteAccountMailFlowPage'
 import { DeleteAccountCompletePage } from '../components/delete-account/DeleteAccountCompletePage'
+import { PrivacyControlsDeleteModalPage } from '../components/delete-account/PrivacyControlsDeleteModalPage'
 import { PrivacyControlsPage } from '../components/delete-account/PrivacyControlsPage'
 
 export type DeletionFlowPage =
   | 'privacy-controls'
+  | 'complete-modal'
   | 'complete'
   | 'wcs'
   | 'active-subscription'
@@ -32,6 +34,8 @@ export function DeletionFlowPrototype({
     >
       {page === 'privacy-controls' ? (
         <PrivacyControlsPage onNavigate={onNavigate} />
+      ) : page === 'complete-modal' ? (
+        <PrivacyControlsDeleteModalPage />
       ) : page === 'complete' ? (
         <DeleteAccountCompletePage onNavigate={onNavigate} />
       ) : page === 'wcs' ? (
@@ -47,6 +51,10 @@ export function DeletionFlowPrototype({
 
 export const deletionFlowPageOptions = [
   { label: 'Privacy controls (A01)', value: 'privacy-controls' },
+  {
+    label: 'A01 + delete request modal (A02)',
+    value: 'complete-modal',
+  },
   { label: 'Complete — no blockers (A02)', value: 'complete' },
   { label: 'Active subscription', value: 'active-subscription' },
   { label: 'Active subscription + wallet', value: 'active-subscription-wcs' },

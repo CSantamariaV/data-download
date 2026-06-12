@@ -8,13 +8,18 @@ import type { DeletionFlowPage } from '../../prototypes/DeletionFlowPrototype'
 
 type PrivacyControlsPageProps = {
   onNavigate: (page: DeletionFlowPage) => void
+  /** When set, opens delete flow in-place (e.g. modal) instead of navigating to A02. */
+  onDeleteAccountClick?: () => void
 }
 
 /**
  * A01 — Delete Account — Privacy Controls (Figma node 2903:17972).
  * Entry point for the account deletion flow.
  */
-export function PrivacyControlsPage({ onNavigate }: PrivacyControlsPageProps) {
+export function PrivacyControlsPage({
+  onNavigate,
+  onDeleteAccountClick,
+}: PrivacyControlsPageProps) {
   return (
     <Box
       display="flex"
@@ -65,7 +70,11 @@ export function PrivacyControlsPage({ onNavigate }: PrivacyControlsPageProps) {
                 title="Delete your Yahoo account"
                 description="Request a deletion of your Yahoo data."
                 showChevron
-                onClick={() => onNavigate('complete')}
+                onClick={() =>
+                  onDeleteAccountClick
+                    ? onDeleteAccountClick()
+                    : onNavigate('complete')
+                }
                 isLast
               />
             </PrivacyControlsSection>

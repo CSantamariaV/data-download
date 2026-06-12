@@ -2,6 +2,13 @@ import type { UniversalTokensConfig } from '@yahoo/uds';
 import type { UDSBottomSheetConfigContextType, UDSBreakpointsConfigContextType, UDSConfigContextType, UDSPopoverConfigContextType, UDSToastConfigContextType, UDSTooltipConfigContextType } from '@yahoo/uds/runtime';
 
 export const config: UniversalTokensConfig = {
+
+    fonts: {
+      sans: 'yahoo-product-sans', // Primary font
+      'sans-alt': 'centra-no2', // Secondary font
+      serif: 'gelica', // Tertiary font
+      mono: 'roboto-mono', // Monospace font
+    },
   "avatar": {
     "defaults": {
       "size": "md",
